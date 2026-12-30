@@ -13,6 +13,13 @@
 <iframe id="app" title="우리집 가계부" src="https://script.google.com/macros/s/AKfycbw_5UbCE-Yan3Cnd4x_Bo1eiWipc37Dm3uw2KmlACwuAWFQdT8VQDISkMGaRGsT1gSJ-A/exec"></iframe>
 <div id="cover">우리집 가계부</div>
 <script>
+// 로그인 상태를 이 페이지에 보관해 매번 PIN을 넣지 않게 한다. 위 가계부 화면(iframe)이 보낸 것만 받는다
+const frame=document.getElementById('app'),KEY='home.ledger.token';
+const ours=w=>{for(let i=0;w&&i<8;i++){if(w===frame.contentWindow)return true;if(w===w.parent)return false;w=w.parent}return false};
+addEventListener('message',e=>{const d=e.data;if(!d||!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)||!ours(e.source))return;
+try{if(d.home==='get')e.source.postMessage({home:'token',v:localStorage.getItem(KEY)||''},e.origin);
+else if(d.home==='set'&&d.v==='')localStorage.removeItem(KEY);
+else if(d.home==='set'&&/^[ab]\.\d{13}\.[\w=-]{1,100}$/.test(d.v))localStorage.setItem(KEY,d.v)}catch{}});
 const off=()=>document.getElementById('cover').classList.add('off');
 document.getElementById('app').addEventListener('load',off);setTimeout(off,6000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
